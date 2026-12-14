@@ -1,0 +1,50 @@
+一、双轴摇杆和旋钮
+器件端子                    核心板引脚    ADC 通道
+左摇杆 X 轴滑动端           PB0           ADC1_IN8
+左摇杆 Y 轴滑动端           PA6           ADC1_IN6
+右摇杆 X 轴滑动端           PB1           ADC1_IN9
+右摇杆 Y 轴滑动端           PA7           ADC1_IN7
+
+左旋钮（10 kΩ）滑动端        PA4           ADC1_IN4
+右旋钮（10 kΩ）滑动端        PA5           ADC1_IN5
+
+从摇杆面看，无线模块插座朝上。左侧摇杆 U3 和旋钮 U5 的电位器固定端接 3V3、RAGND；右侧摇杆 U2 和旋钮 U4 的电位器固定端接 3V3、LAGND。六个滑动端经各自的串联电阻接 ADC。两个摇杆下压开关的公共端均接 GND。
+摇杆型号为 YA13S-L7.4-B10Ka(60)-0-DL01。
+
+下压开关                    核心板引脚    输入方式
+左摇杆 U3 下压              PA10        GPIO 内部上拉
+右摇杆 U2 下压              PB9          GPIO 内部上拉
+
+两路均为松开读 1、按下读 0，与面板按键、肩键一起轮询消抖。
+
+二、八个面板按键和两个肩键
+左按键    核心板引脚        右按键    核心板引脚
+K1上        PA2               K5上        PB6
+K2左        PA3               K6左        PB8
+K3右        PA0               K7右        PB5
+K4下        PA1               K8下        PB7
+
+左上肩键 SW9（LB） → PB3
+右上肩键 SW10（LR）→ PB4
+
+八个面板按键 U6～U13 和两个肩键 SW9、SW10 按相同电路接线：常开触点一端接 3V3，另一端接对应 GPIO；GPIO 端用 10 kΩ 下拉到数字 GND，并联 100 nF 到数字 GND。GPIO 配浮空输入，松开读 0，按下读 1。
+PB3、PB4 默认用于调试。启用 AFIO 时钟，关闭 JTAG、保留 SWD，再初始化这两个输入。标准库调用 GPIO_PinRemapConfig(GPIO_Remap_SWJ_JTAGDisable, ENABLE)。PB3 用作按键时关闭 SWO 跟踪输出。
+
+三、四脚 OLED（OLED1）
+插座针号    OLED 丝印    核心板网络
+1           GND          GND
+2           VCC          3V3
+3           SCL          PB10（I2C2_SCL）
+4           SDA          PB11（I2C2_SDA）
+
+四、无线模块（使用 SPI2）
+IRQ  → PA9（EXTI9）        MISO → PB14（SPI2_MISO）
+MOSI → PB15（SPI2_MOSI）   SCK  → PB13（SPI2_SCK）
+CSN  → PB12（软件片选）    CE   → PA8（使能）
+3.3V → 3V3                 GND  → GND
+
+SPI2 配全双工主机、软件 NSS。CSN、CE 配推挽输出，初始化时 CSN 拉高、CE 拉低。
+IRQ 可配下降沿中断。PA9 已用于 IRQ，占用默认 USART1_TX。
+
+五、预留接口
+底端 SWD 下载调试：PA13 为 SWDIO，PA14 为 SWCLK。

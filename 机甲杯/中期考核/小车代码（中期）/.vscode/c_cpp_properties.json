@@ -1,0 +1,21 @@
+{
+  "configurations": [
+    {
+      "name": "STM32F103C8 - Keil",
+      "compilerPath": "D:/installation/keil5/ARM/ARMCLANG/bin/armclang.exe",
+      "compilerArgs": ["--target=arm-arm-none-eabi", "-mcpu=cortex-m3", "-mthumb"],
+      "intelliSenseMode": "linux-clang-arm",
+      "cStandard": "gnu99",
+      "includePath": [
+        "${workspaceFolder}/Start",
+        "${workspaceFolder}/Library",
+        "${workspaceFolder}/User",
+        "${workspaceFolder}/System",
+        "${workspaceFolder}/Hardware",
+        "D:/installation/keil5/ARM/ARMCLANG/include"
+      ],
+      "defines": ["STM32F10X_MD", "USE_STDPERIPH_DRIVER"]
+    }
+  ],
+  "version": 4
+}

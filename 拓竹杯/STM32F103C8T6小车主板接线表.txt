@@ -1,0 +1,71 @@
+STM32F103C8T6 接线交接表｜2026-11-25
+开发环境：Keil + STM32F10x 标准外设库。状态：设计接线分配，尚未实物联调。
+以下 PA、PB 编号均为核心板排针丝印。按模块端子丝印逐线连接；所有模块及外部电源负极与核心板 GND 共地。
+
+模块端子                 接到哪里                       配置或说明
+【四针 I²C OLED】
+OLED SCL                 核心板 PB6                     I2C1_SCL
+OLED SDA                 核心板 PB7                     I2C1_SDA
+OLED VCC                 核心板 3V3                     按支持 3.3 V 供电的模块接法
+OLED GND                 核心板 GND
+
+【MPU6050】
+MPU6050 SCL              核心板 PB10                    I2C2_SCL
+MPU6050 SDA              核心板 PB11                    I2C2_SDA
+MPU6050 VCC              核心板 3V3                     按支持 3.3 V 供电的模块接法
+MPU6050 GND              核心板 GND
+MPU6050 AD0              核心板 GND                     7 位地址 0x68
+MPU6050 INT、XCL、XDA    各自留空                       软件轮询，无辅助传感器
+硬件 I²C：PB6、PB7、PB10、PB11 均用 GPIO_Mode_AF_OD。分别开启 I2C1、I2C2 时钟并初始化为 100 kHz。OLED 驱动操作 I2C1，MPU6050 驱动操作 I2C2。
+四根信号线各自上拉到 3.3 V。逐线检查模块板载上拉，缺少上拉的信号线可加一只 4.7 kΩ 电阻。若某模块使用软件 I²C，驱动中将 SCL、SDA 定义到该模块对应的两脚，用 GPIO_Mode_Out_OD，初始化释放为高。
+
+【HC-04 串口蓝牙】
+HC-04 RXD                核心板 PA9                   USART1_TX，GPIO_Mode_AF_PP
+HC-04 TXD                核心板 PA10                  USART1_RX，GPIO_Mode_IN_FLOATING
+HC-04 GND                核心板 GND
+HC-04 VCC                按实物底板标注接电源           供电电压待核实；串口按 3.3 V 逻辑对接
+串口格式：8 位数据、无校验、1 位停止，波特率与模块一致。
+
+【三个舵机】
+舵机 1 信号线 S          核心板 PA0                     TIM2_CH1，GPIO_Mode_AF_PP
+舵机 2 信号线 S          核心板 PA1                     TIM2_CH2，GPIO_Mode_AF_PP
+舵机 3 信号线 S          核心板 PA2                     TIM2_CH3，GPIO_Mode_AF_PP
+三个舵机电源正线         外部舵机电源正极               按舵机额定电压、电流选电源
+三个舵机地线             外部舵机电源负极，与核心板 GND 共地
+常规位置舵机按 50 Hz PWM 配置，三个通道分别调脉宽。核对舵机支持 3.3 V 控制信号。
+
+【TB6612FNG + 一台直流电机，使用 A 路】
+TB6612 PWMA              核心板 PA6                     TIM3_CH1，GPIO_Mode_AF_PP，初始占空比 0%
+TB6612 AIN1              核心板 PB13                    GPIO_Mode_Out_PP，初始低
+TB6612 AIN2              核心板 PB12                    GPIO_Mode_Out_PP，初始低
+TB6612 STBY              核心板 PB14                    GPIO_Mode_Out_PP，初始低；高电平使能
+TB6612 VCC               核心板 3V3                     逻辑电源
+TB6612 VM                电机电源正极                   按电机额定电压且满足模块资料范围选取
+TB6612 GND               电机电源负极，与核心板 GND 共地
+TB6612 AO1               直流电机第一根线
+TB6612 AO2               直流电机第二根线
+TB6612 BIN1、BIN2、PWMB  各接 GND                       B 路闲置
+TB6612 BO1、BO2          各自留空
+
+【有源蜂鸣器，低电平触发】
+蜂鸣器 I/O               核心板 PB15                    GPIO_Mode_Out_PP，初始高；输出低时响
+蜂鸣器 GND               核心板 GND
+蜂鸣器 VCC               确认模块支持 3.3 V 后接 3V3    若仅支持 5 V 且 I/O 上拉到 5 V，须经电平转换连接 PB15
+
+【两只外接裸 LED，每只单独串联电阻】
+LED 1 正极   红灯     经 330 Ω 电阻接核心板 PB0       GPIO_Mode_Out_PP，初始低，高电平亮
+LED 1 负极               核心板 GND
+LED 2 正极               经 330 Ω 电阻接核心板 PB1       GPIO_Mode_Out_PP，初始低，高电平亮
+LED 2 负极               核心板 GND
+
+【NRF24L01 无线模块，GPIO 模拟 SPI，模式 0，最高位先传】
+NRF24L01 GND             核心板 GND
+NRF24L01 VCC             核心板 3V3
+NRF24L01 CE              核心板 PB8                     GPIO_Mode_Out_PP，初始低
+NRF24L01 CSN             核心板 PA4                     GPIO_Mode_Out_PP，初始高
+NRF24L01 SCK             核心板 PA5                     GPIO_Mode_Out_PP，初始低
+NRF24L01 MOSI            核心板 PA7                     GPIO_Mode_Out_PP
+NRF24L01 MISO            核心板 PA3                     GPIO_Mode_IN_FLOATING
+NRF24L01 IRQ             核心板 PB9                     GPIO_Mode_IN_FLOATING；若启用中断，用 EXTI9 下降沿；软件轮询时可留空
+
+调试口预留：PA13 = SWDIO，PA14 = SWCLK。上述外设均采用默认引脚映射。
